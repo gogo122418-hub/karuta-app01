@@ -122,3 +122,20 @@ body{background:#eef3f8;color:#172033}header{display:none}nav.topnav{position:fi
 <script src="cards.js"></script>
 <script src="app.js"></script>
 </body></html>
+<style id="practice-card-layout-fix">
+/* 競技用取札に近い縦長札。盤面の横幅いっぱいに拡大しない */
+.board{background:#e8e2d5;border:1px solid #c9bda7;border-radius:8px;padding:7px;gap:5px}
+.boardrow{display:flex;align-items:stretch;justify-content:space-between;gap:3px;min-width:0}
+.boardrow .card{box-sizing:border-box;flex:0 0 clamp(30px,4.0vw,52px);width:clamp(30px,4.0vw,52px);height:clamp(66px,6.5vw,82px);min-height:0;aspect-ratio:auto;padding:5px 3px 13px;border:3px solid #83b978;border-radius:2px;font-size:clamp(8px,0.75vw,11px);line-height:1.22;letter-spacing:0;overflow:hidden}
+.boardrow .card .card-phrase.official-columns{display:flex;flex-direction:row-reverse;align-items:center;justify-content:center;gap:1px;width:100%;height:100%;max-height:100%;overflow:hidden;writing-mode:horizontal-tb;white-space:normal}
+.boardrow .card .card-column{display:block;flex:1 1 0;min-width:0;max-height:100%;overflow:hidden;writing-mode:vertical-rl;text-orientation:upright;white-space:normal;overflow-wrap:anywhere;line-height:1.2;font-size:inherit}
+.boardrow .card .card-no{font-size:7px;left:2px;bottom:2px}
+@media(max-width:700px){
+ .board{padding:5px;gap:4px}
+ .boardrow{gap:2px}
+ .boardrow .card{flex-basis:clamp(29px,8.2vw,38px);width:clamp(29px,8.2vw,38px);height:clamp(62px,18vw,76px);padding:4px 2px 12px;font-size:clamp(7px,2.2vw,9px);border-width:2px}
+}
+@media(orientation:landscape) and (min-width:650px){
+ .boardrow .card{flex-basis:48px;width:48px;height:72px;font-size:9px}
+}
+</style>
