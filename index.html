@@ -105,6 +105,7 @@ body{background:#eef3f8;color:#172033}header{display:none}nav.topnav{position:fi
 <div id="checking" class="hidden">
 <div class="panel"><h2 style="margin-top:0">記憶チェック</h2><p class="sub">札をタップして表面（下の句）を確認し、「覚えていた」か「覚えていなかった」を選択してください。</p><div class="statgrid"><div class="stat"><b id="checkedCount">0/50</b><small>確認済み</small></div><div class="stat"><b id="knownCount">0</b><small>覚えていた</small></div><div class="stat"><b id="unknownCount">0</b><small>覚えていない</small></div></div></div>
 <h2>自陣</h2><div id="checkOwn" class="board"></div><h2>敵陣</h2><div id="checkEnemy" class="board"></div>
+<div id="answerPrompt" class="panel hidden" aria-live="polite"><h3 style="margin:0 0 8px">この札を覚えていた？</h3><div id="answerPhrase" style="font-family:serif;font-size:22px;line-height:1.8;writing-mode:vertical-rl;min-height:130px;margin:8px auto"></div><div class="row"><button class="primary" onclick="setAnswer(true)">覚えていた</button><button class="secondary" onclick="setAnswer(false)">覚えていなかった</button></div></div>
 <button class="primary" style="width:100%;margin-top:12px" onclick="saveSession()">結果を保存する</button>
 </div>
 <div id="result" class="hidden"><div class="panel"><h2>今回の結果</h2><div class="statgrid"><div class="stat"><b id="resultRate">—</b><small>正答率</small></div><div class="stat"><b id="resultOwn">—</b><small>自陣</small></div><div class="stat"><b id="resultEnemy">—</b><small>敵陣</small></div></div><p id="resultTime" class="sub"></p><button class="primary" style="width:100%" onclick="resetPractice()">もう一度練習する</button></div></div>
