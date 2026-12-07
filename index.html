@@ -24,7 +24,7 @@ input,select{border:1px solid var(--line);border-radius:9px;padding:10px;backgro
 .progress-track{height:9px;background:#e9e5d9;border-radius:99px;overflow:hidden;margin:8px 0}.progress-fill{height:100%;background:#398568;width:0%;transition:width .2s}
 .filterbar{display:flex;gap:6px;margin:10px 0}.filterbar button{flex:1;padding:9px 5px;font-size:12px}
 .slot{aspect-ratio:1.15;font-size:10px;min-height:35px}
-.slotgrid{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:4px;margin-top:10px}
+.slotgrid{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:4px;margin-top:10px}.slot{aspect-ratio:1.05;min-height:48px;border:1px solid #bcb5a5;border-radius:7px;background:#f2efe5;padding:3px;font-size:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;text-align:center;color:var(--ink)}.slot strong{font-size:15px;color:var(--green)}.slot small{font-size:9px;color:var(--muted)}
 .slot{aspect-ratio:0.72;border:1px dashed #bcb5a5;border-radius:5px;background:#f2efe5;padding:2px;font-size:9px;display:flex;align-items:center;justify-content:center;text-align:center;overflow:hidden;line-height:1.25}
 .slot.chosen{background:#e9d7a9;border:2px solid #9a7536}
 .board{display:flex;flex-direction:column;gap:5px;background:#d9c59d;border:5px solid #b89c69;border-radius:10px;padding:7px;margin:8px 0}
@@ -56,6 +56,7 @@ input,select{border:1px solid var(--line);border-radius:9px;padding:10px;backgro
 <div class="filterbar"><button class="secondary" onclick="setPositionFilter('all')">すべて100首</button><button class="secondary" onclick="setPositionFilter('unset')">未設定</button><button class="secondary" onclick="setPositionFilter('set')">設定済み</button></div>
 <button class="secondary" style="width:100%;margin:4px 0 10px" onclick="resetPositions()">このパターンの定位置をすべてリセット</button>
 </div>
+<div class="panel"><h2 style="margin-top:0">定位置マップ（8・9・8）</h2><p class="sub">各位置に何枚登録されているかを表示します。位置の変更は下の100首一覧から行えます。</p><div class="slotgrid" id="positionGrid"></div></div>
 <h2>100首の定位置</h2><p class="sub">各札のプルダウンで位置を指定すると、その場で保存されます。設定はこの端末のブラウザに保存されます。</p>
 <div id="cardList" class="list position-list"></div>
 </section>
