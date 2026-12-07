@@ -1,4 +1,4 @@
-const cards=lowers.map((text,i)=>({id:i+1,text}));
+const cards=lowers.map((text,i)=>({id:i+1,text,columns:verifiedTorifudaColumns[i+1]||null}));
 const KEY='karutaMemo_v1';
 const EMPTY_DATA={profiles:[{name:'大会用',positions:{}}],active:0,history:[]};
 let storageAvailable=false;
@@ -88,7 +88,7 @@ function groupEnemy(arr,mode){
   }
   return shuffle([...out,...remainder]);
 }
-function makeTorifuda(c,cls='card'){let b=document.createElement('button');b.type='button';b.className=cls;let phrase=document.createElement('span');phrase.className='card-phrase';phrase.textContent=c.text;let no=document.createElement('span');no.className='card-no';no.textContent=String(c.id);b.append(phrase,no);return b}
+function makeTorifuda(c,cls='card'){let b=document.createElement('button');b.type='button';b.className=cls;let phrase=document.createElement('span');phrase.className='card-phrase';if(c.columns){phrase.classList.add('verified-columns');c.columns.forEach(line=>{let col=document.createElement('span');col.className='card-column';col.textContent=line;phrase.append(col)})}else{phrase.textContent=c.text}let no=document.createElement('span');no.className='card-no';no.textContent=String(c.id);b.append(phrase,no);return b}
 function makeBoard(el,arr,back=false,side='own'){el.innerHTML='';let rows=[8,9,8],offset=0;rows.forEach(n=>{let row=document.createElement('div');row.className='boardrow r'+n;arr.slice(offset,offset+n).forEach(c=>{let b=makeTorifuda(c,'card'+(back?' back':''));if(back){b.querySelector('.card-phrase').textContent='';let status=session.answers[c.id];if(status===true)b.classList.add('good');if(status===false)b.classList.add('bad');b.onclick=()=>revealCard(c,side,b)}row.append(b)});el.append(row);offset+=n})}
 function startPractice(){let picked=shuffle(cards).slice(0,50),own=shuffle(picked).slice(0,25),enemy=picked.filter(c=>!own.some(o=>o.id===c.id));session={own:assignOwn(own),enemy:groupEnemy(enemy,document.getElementById('enemyMode').value),answers:{},started:Date.now(),duration:+document.getElementById('duration').value};remaining=session.duration*60;paused=false;document.getElementById('setup').classList.add('hidden');document.getElementById('session').classList.remove('hidden');document.getElementById('checking').classList.add('hidden');document.getElementById('result').classList.add('hidden');drawPractice();updateTimer();clearInterval(tick);tick=setInterval(()=>{if(!paused){remaining--;updateTimer();if(remaining<=0)finishEarly()}},1000)}
 function drawPractice(){makeBoard(document.getElementById('ownBoard'),session.own);makeBoard(document.getElementById('enemyBoard'),session.enemy)}
