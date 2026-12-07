@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#173c32"><title>Karuta Memo｜競技かるた暗記練習</title>
+<style>
+:root{--bg:#f5f2e9;--ink:#1e3029;--green:#173c32;--gold:#c59b50;--paper:#fffdf7;--muted:#7b817b;--line:#ddd8ca}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif}
+header{background:var(--green);color:white;padding:18px 18px 14px;position:sticky;top:0;z-index:5}header .brand{font-size:19px;font-weight:800;letter-spacing:.04em}header small{display:block;color:#c9d6ce;margin-top:3px}
+nav{display:flex;background:#fffdf7;border-bottom:1px solid var(--line);position:sticky;top:63px;z-index:4}
+nav button{flex:1;border:0;background:none;padding:13px 4px;color:#657068;font-weight:700;font-size:12px;border-bottom:3px solid transparent}
+nav button.active{color:var(--green);border-color:var(--gold)}
+main{max-width:900px;margin:auto;padding:16px 14px 100px}.page{display:none}.page.active{display:block}
+h1{font-size:22px;margin:5px 0 6px}h2{font-size:17px;margin:20px 0 10px}.sub{font-size:13px;color:var(--muted);line-height:1.6}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:15px;padding:15px;margin:12px 0;box-shadow:0 2px 8px #302b1a0a}
+button,.btn{cursor:pointer}.primary{background:var(--green);color:white;border:0;border-radius:11px;padding:13px 16px;font-weight:800}.secondary{background:#ebe8dc;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px 13px;font-weight:700}.danger{background:#f6e5e1;color:#8e392d;border:1px solid #e8c7c0;border-radius:10px;padding:10px}
+input,select{border:1px solid var(--line);border-radius:9px;padding:10px;background:white;color:var(--ink);font-size:14px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row>*{flex:1}.statgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.stat{background:#f1eee4;border-radius:12px;padding:12px}.stat b{display:block;font-size:22px}.stat small{color:var(--muted);font-size:11px}
+.list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;max-height:55vh;overflow:auto}
+.poem{background:white;border:1px solid var(--line);border-radius:9px;padding:9px 8px;text-align:left;min-height:56px;font-size:12px;line-height:1.45;color:var(--ink)}
+.poem.selected{border:2px solid var(--gold);background:#fff8e8}.poem b{font-size:10px;color:#8d7650;margin-right:5px}
+.slotgrid{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:4px;margin-top:10px}
+.slot{aspect-ratio:0.72;border:1px dashed #bcb5a5;border-radius:5px;background:#f2efe5;padding:2px;font-size:9px;display:flex;align-items:center;justify-content:center;text-align:center;overflow:hidden;line-height:1.25}
+.slot.chosen{background:#e9d7a9;border:2px solid #9a7536}
+.board{display:flex;flex-direction:column;gap:5px;background:#d9c59d;border:5px solid #b89c69;border-radius:10px;padding:7px;margin:8px 0}
+.boardrow{display:grid;gap:4px}.boardrow.r8{grid-template-columns:repeat(8,minmax(0,1fr))}.boardrow.r9{grid-template-columns:repeat(9,minmax(0,1fr))}
+.card{min-width:0;aspect-ratio:.72;background:#fffdf3;border:1px solid #9b8b68;border-radius:4px;display:flex;align-items:center;justify-content:center;text-align:center;padding:3px;font-size:clamp(7px,1.8vw,12px);line-height:1.3;writing-mode:vertical-rl;overflow:hidden;box-shadow:1px 1px 1px #78694b}
+.card.back{background:#264c3d;color:#e8d7aa;border:1px solid #173c32;font-size:12px;writing-mode:horizontal-tb}.card.good{outline:3px solid #6c9b6e}.card.bad{outline:3px solid #c16b5d}
+.timer{font-size:40px;font-weight:800;font-variant-numeric:tabular-nums;text-align:center;letter-spacing:.04em}
+.hidden{display:none!important}.pill{display:inline-block;background:#eee9dc;border-radius:99px;padding:5px 9px;font-size:11px;color:#615c4f}
+@media(orientation:landscape) and (min-width:650px){main{max-width:1200px}.board{max-width:100%;}.card{font-size:clamp(10px,1.4vw,17px)}.list{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(min-width:650px){.list{grid-template-columns:repeat(4,minmax(0,1fr))}.slotgrid{max-width:540px}.board{padding:12px;gap:8px}.boardrow{gap:7px}}
+</style></head>
+<body>
+<header><div class="brand">🎴 Karuta Memo</div><small>競技かるた・暗記実践トレーナー</small></header>
+<nav><button class="active" data-tab="home">ホーム</button><button data-tab="positions">定位置設定</button><button data-tab="practice">暗記実践</button><button data-tab="history">練習履歴</button></nav>
+<main>
+<section id="home" class="page active">
+<h1>ホーム</h1><p class="sub">自分の定位置を使って、いつでも暗記練習。</p>
+<div class="panel"><div class="statgrid"><div class="stat"><b id="sessions">0</b><small>練習回数</small></div><div class="stat"><b id="avg">—</b><small>平均正答率</small></div><div class="stat"><b id="best">—</b><small>最高正答率</small></div></div></div>
+<div class="panel"><h2 style="margin-top:0">練習を始める</h2><p class="sub">100首から50首を抽選し、自陣25枚は登録した定位置に沿って配置します。</p><button class="primary" style="width:100%" onclick="showTab('practice')">暗記実践へ</button></div>
+<div class="panel"><h2 style="margin-top:0">マイページ</h2><label class="sub">使用する定位置パターン</label><div class="row"><select id="profileSelect" onchange="switchProfile(this.value)"></select><button class="secondary" onclick="newProfile()">＋ 新規作成</button></div><p class="sub">定位置の登録状況：<b id="registered">0 / 100首</b></p><p class="sub" id="storageNotice">保存状態を確認中</p><button class="secondary" onclick="showTab('positions')">定位置を編集する</button></div>
+</section>
+<section id="positions" class="page">
+<h1>定位置設定</h1><p class="sub">札を選択してから配置盤の位置をタップ。100首それぞれの位置を登録できます。位置が重なった札は、実践開始時に近い空き位置へ自動調整します。</p>
+<div class="panel"><div class="row"><div><label class="sub">定位置パターン</label><select id="posProfile" onchange="switchProfile(this.value)"></select></div><button class="secondary" onclick="newProfile()">＋ パターン追加</button></div>
+<div class="row" style="margin-top:10px"><input id="cardSearch" placeholder="札番号・下の句で検索" oninput="renderCardList()"><button class="secondary" onclick="clearSelection()">選択解除</button></div>
+<p class="sub" id="selectedLabel">札を選択してください</p>
+<div class="slotgrid" id="positionGrid"></div>
+<div class="row" style="margin-top:10px"><button class="secondary" onclick="autoArrange()">未設定の札を仮配置</button><button class="secondary" onclick="resetPositions()">このパターンを初期化</button></div>
+</div>
+<h2>百首一覧</h2><div id="cardList" class="list"></div>
+</section>
+<section id="practice" class="page">
+<h1>暗記実践</h1><p class="sub">競技かるたの暗記時間を想定した練習モード。</p>
+<div class="panel" id="setup">
+<div class="row"><div><label class="sub">暗記時間</label><select id="duration"><option value="15">15分</option><option value="10">10分</option><option value="5">5分</option><option value="3">3分</option><option value="1">1分（動作確認用）</option></select></div>
+<div><label class="sub">敵陣の友札配置</label><select id="enemyMode"><option value="random">完全ランダム</option><option value="group">友札を近くにまとめる</option><option value="separate">友札を離す</option></select></div></div>
+<p class="sub">自陣25枚は現在選択中の定位置パターンを使用します。</p><button class="primary" style="width:100%" onclick="startPractice()">50枚を抽選して開始</button>
+</div>
+<div id="session" class="hidden">
+<div class="panel"><div class="timer" id="timer">15:00</div><div class="row"><button class="secondary" id="pauseBtn" onclick="pauseTimer()">一時停止</button><button class="secondary" onclick="finishEarly()">暗記終了・チェックへ</button></div></div>
+<h2>自陣（25枚）</h2><div id="ownBoard" class="board"></div><h2>敵陣（25枚）</h2><div id="enemyBoard" class="board"></div>
+<p class="sub">札の表示は競技用の取札と同じ下の句です。画面を横向きにすると盤面が広がります。</p>
+</div>
+<div id="checking" class="hidden">
+<div class="panel"><h2 style="margin-top:0">記憶チェック</h2><p class="sub">札をタップして表面（下の句）を確認し、「覚えていた」か「覚えていなかった」を選択してください。</p><div class="statgrid"><div class="stat"><b id="checkedCount">0/50</b><small>確認済み</small></div><div class="stat"><b id="knownCount">0</b><small>覚えていた</small></div><div class="stat"><b id="unknownCount">0</b><small>覚えていない</small></div></div></div>
+<h2>自陣</h2><div id="checkOwn" class="board"></div><h2>敵陣</h2><div id="checkEnemy" class="board"></div>
+<button class="primary" style="width:100%;margin-top:12px" onclick="saveSession()">結果を保存する</button>
+</div>
+<div id="result" class="hidden"><div class="panel"><h2>今回の結果</h2><div class="statgrid"><div class="stat"><b id="resultRate">—</b><small>正答率</small></div><div class="stat"><b id="resultOwn">—</b><small>自陣</small></div><div class="stat"><b id="resultEnemy">—</b><small>敵陣</small></div></div><p id="resultTime" class="sub"></p><button class="primary" style="width:100%" onclick="resetPractice()">もう一度練習する</button></div></div>
+</section>
+<section id="history" class="page"><h1>練習履歴</h1><p class="sub">この端末に保存された練習結果です。</p><div id="historyList"></div><button class="danger" onclick="clearHistory()">履歴を削除</button></section>
+</main>
+<script src="cards.js"></script>
+<script src="app.js"></script>
+</body></html>
