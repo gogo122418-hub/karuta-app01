@@ -66,7 +66,28 @@ function assignOwn(arr){
   });
   return rows.flatMap(row=>[...row.left,...row.middle,...row.right]);
 }
-function groupEnemy(arr,mode){if(mode==='random')return shuffle(arr);let groups={};arr.forEach(c=>{let key=(c.text.replace(/[ぁ-んァ-ン一-龯\s]/g,'').slice(0,1)||'x');(groups[key]??=[]).push(c)});let gs=Object.values(groups).map(shuffle);if(mode==='group')return gs.flatMap(g=>g);let out=[];while(gs.some(g=>g.length)){gs.forEach(g=>{if(g.length)out.push(g.shift())})}return shuffle(out)}
+function groupEnemy(arr,mode){
+  if(mode==='random') return shuffle(arr);
+  // Friend-card relationships come from verified upper-phrase kimariji,
+  // never from the first character of the printed lower phrase.
+  const groups=new Map();
+  const unclassified=[];
+  arr.forEach(c=>{
+    const key=typeof c.tomofudaKey==='string' ? c.tomofudaKey.trim() : '';
+    if(!key){unclassified.push(c);return}
+    if(!groups.has(key)) groups.set(key,[]);
+    groups.get(key).push(c);
+  });
+  const clusters=[...groups.values()].filter(g=>g.length>1).map(shuffle);
+  const singles=[...groups.values()].filter(g=>g.length===1).flat();
+  const remainder=shuffle([...unclassified,...singles]);
+  if(mode==='group') return shuffle([...clusters.flatMap(g=>g),...remainder]);
+  const out=[];
+  while(clusters.some(g=>g.length)){
+    clusters.forEach(g=>{if(g.length)out.push(g.shift())});
+  }
+  return shuffle([...out,...remainder]);
+}
 function makeTorifuda(c,cls='card'){let b=document.createElement('button');b.type='button';b.className=cls;let phrase=document.createElement('span');phrase.className='card-phrase';phrase.textContent=c.text;let no=document.createElement('span');no.className='card-no';no.textContent=String(c.id);b.append(phrase,no);return b}
 function makeBoard(el,arr,back=false,side='own'){el.innerHTML='';let rows=[8,9,8],offset=0;rows.forEach(n=>{let row=document.createElement('div');row.className='boardrow r'+n;arr.slice(offset,offset+n).forEach(c=>{let b=makeTorifuda(c,'card'+(back?' back':''));if(back){b.querySelector('.card-phrase').textContent='';let status=session.answers[c.id];if(status===true)b.classList.add('good');if(status===false)b.classList.add('bad');b.onclick=()=>revealCard(c,side,b)}row.append(b)});el.append(row);offset+=n})}
 function startPractice(){let picked=shuffle(cards).slice(0,50),own=shuffle(picked).slice(0,25),enemy=picked.filter(c=>!own.some(o=>o.id===c.id));session={own:assignOwn(own),enemy:groupEnemy(enemy,document.getElementById('enemyMode').value),answers:{},started:Date.now(),duration:+document.getElementById('duration').value};remaining=session.duration*60;paused=false;document.getElementById('setup').classList.add('hidden');document.getElementById('session').classList.remove('hidden');document.getElementById('checking').classList.add('hidden');document.getElementById('result').classList.add('hidden');drawPractice();updateTimer();clearInterval(tick);tick=setInterval(()=>{if(!paused){remaining--;updateTimer();if(remaining<=0)finishEarly()}},1000)}
