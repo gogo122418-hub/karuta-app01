@@ -62,7 +62,7 @@ body{background:#eef3f8;color:#172033}header{display:none}nav.topnav{position:fi
 <h1>ホーム</h1><p class="sub">自分の定位置を使って、いつでも暗記練習。</p>
 <div class="panel"><div class="statgrid"><div class="stat"><b id="sessions">0</b><small>練習回数</small></div><div class="stat"><b id="avg">—</b><small>平均正答率</small></div><div class="stat"><b id="best">—</b><small>最高正答率</small></div></div></div>
 <div class="panel"><h2 style="margin-top:0">練習を始める</h2><p class="sub">100首から50首を抽選し、自陣25枚は登録した定位置に沿って配置します。</p><button class="primary" style="width:100%" onclick="showTab('practice')">暗記実践へ</button></div>
-<div class="panel"><h2 style="margin-top:0">マイページ</h2><label class="sub">使用する定位置パターン</label><div class="row"><select id="profileSelect" onchange="switchProfile(this.value)"></select><button class="secondary" onclick="newProfile()">＋ 新規作成</button></div><p class="sub">定位置の登録状況：<b id="registered">0 / 100首</b></p><p class="sub" id="storageNotice">保存状態を確認中</p><button class="secondary" onclick="showTab('positions')">定位置を編集する</button></div>
+<div class="panel"><h2 style="margin-top:0">マイページ</h2><label class="sub">使用する定位置パターン</label><div class="row"><select id="profileSelect" onchange="switchProfile(this.value)"></select><button class="secondary" onclick="newProfile()">＋ 新規作成</button></div><p class="sub">定位置の登録状況：<b id="registered">0 / 100首</b></p><p class="sub">取札の実物表記確認済み：<b id="verifiedDeckCount">1 / 100枚</b>（未確認札は実物表記として表示しません）</p><p class="sub" id="storageNotice">保存状態を確認中</p><button class="secondary" onclick="showTab('positions')">定位置を編集する</button></div>
 </section>
 <section id="positions" class="page">
 <h1>定位置設定</h1>
