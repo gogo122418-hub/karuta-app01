@@ -35,7 +35,10 @@ input,select{border:1px solid var(--line);border-radius:9px;padding:10px;backgro
 .hidden{display:none!important}.pill{display:inline-block;background:#eee9dc;border-radius:99px;padding:5px 9px;font-size:11px;color:#615c4f}
 @media(orientation:landscape) and (min-width:650px){main{max-width:1200px}.board{max-width:100%;}.card{font-size:clamp(10px,1.4vw,17px)}.list{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(min-width:650px){.position-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}.list{grid-template-columns:repeat(4,minmax(0,1fr))}.slotgrid{max-width:540px}.board{padding:12px;gap:8px}.boardrow{gap:7px}}
-.card-grid{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:5px;margin-top:12px}.card-cell{aspect-ratio:1;border:1px solid #c9c2b2;border-radius:7px;background:#f7f5ed;color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:2px;min-width:0}.card-cell b{font-size:clamp(10px,2.8vw,15px)}.card-cell small{font-size:8px;color:var(--muted)}.card-cell.is-set{background:#e3eee5;border-color:#86a891}.card-cell.is-selected{outline:3px solid var(--gold);background:#fff2d5}.card-cell.is-hidden{opacity:.2}.editor-title{font-size:18px;font-weight:800;margin-bottom:6px}.editor-select{width:100%;margin-top:8px;padding:12px;font-size:15px}@media(min-width:650px){.card-grid{grid-template-columns:repeat(10,minmax(0,1fr));gap:8px}}</style></head>
+.card-grid{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:5px;margin-top:12px}.card-cell{aspect-ratio:1;border:1px solid #c9c2b2;border-radius:7px;background:#f7f5ed;color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:2px;min-width:0}.card-cell b{font-size:clamp(10px,2.8vw,15px)}.card-cell small{font-size:8px;color:var(--muted)}.card-cell.is-set{background:#e3eee5;border-color:#86a891}.card-cell.is-selected{outline:3px solid var(--gold);background:#fff2d5}.card-cell.is-hidden{opacity:.2}.editor-title{font-size:18px;font-weight:800;margin-bottom:6px}.editor-select{width:100%;margin-top:8px;padding:12px;font-size:15px}@media(min-width:650px){.card-grid{grid-template-columns:repeat(10,minmax(0,1fr));gap:8px}}
+.position-board-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}.position-board{display:grid;grid-template-columns:minmax(0,1fr) 38px minmax(0,1fr);gap:6px;align-items:stretch}.position-side{display:grid;grid-template-rows:repeat(3,minmax(108px,auto));gap:6px;min-width:0}.position-center{display:grid;grid-template-rows:repeat(3,1fr);gap:6px}.position-center div{background:#eef2f6;border-radius:9px;display:flex;align-items:center;justify-content:center;writing-mode:vertical-rl;font-weight:800;color:#65758a;font-size:12px}.position-zone{border:1px solid #dce3ec;background:#f8fafc;border-radius:10px;padding:6px;min-width:0;cursor:pointer;display:flex;flex-direction:column;gap:5px}.position-zone:active{background:#eaf5ff}.zone-head{font-size:11px;text-align:center;color:#8292a8;font-weight:800}.zone-head small{font-size:11px}.zone-cards{display:flex;gap:3px;align-items:flex-start;flex-wrap:wrap;min-height:55px}.position-card{width:24px;min-height:54px;padding:3px 2px;border:1px solid #b7dff3;border-radius:7px;background:#f1fbff;color:#1e3445;writing-mode:vertical-rl;text-orientation:mixed;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;overflow:hidden}.position-card.selected{outline:3px solid #35b8ed;background:#e0f6ff}.zone-hint{font-size:10px;color:#a0adbd;text-align:center}.selected-info{margin-top:10px;padding:10px;border-radius:9px;background:#eafaf3;color:#12624e;font-size:13px;font-weight:700}.unplaced-cards{display:flex;gap:5px;overflow-x:auto;padding:4px 0 8px;min-height:72px}.unplaced-cards .position-card{flex:0 0 34px;min-height:68px;background:#fff;border-color:#dce3ec}.unplaced-cards .position-card.selected{background:#e0f6ff}.position-side .position-card{flex:0 0 24px}
+@media(max-width:480px){.position-board{grid-template-columns:minmax(0,1fr) 28px minmax(0,1fr);gap:4px}.position-side{grid-template-rows:repeat(3,minmax(96px,auto))}.position-zone{padding:4px}.position-card{width:21px;min-height:48px;font-size:10px}.zone-cards{gap:2px}.zone-hint{font-size:9px}}
+</style></head>
 <body>
 <header><div class="brand">🎴 Karuta Memo</div><small>競技かるた・暗記実践トレーナー</small></header>
 <nav><button class="active" data-tab="home">ホーム</button><button data-tab="positions">定位置設定</button><button data-tab="practice">暗記実践</button><button data-tab="history">練習履歴</button></nav>
@@ -47,17 +50,35 @@ input,select{border:1px solid var(--line);border-radius:9px;padding:10px;backgro
 <div class="panel"><h2 style="margin-top:0">マイページ</h2><label class="sub">使用する定位置パターン</label><div class="row"><select id="profileSelect" onchange="switchProfile(this.value)"></select><button class="secondary" onclick="newProfile()">＋ 新規作成</button></div><p class="sub">定位置の登録状況：<b id="registered">0 / 100首</b></p><p class="sub" id="storageNotice">保存状態を確認中</p><button class="secondary" onclick="showTab('positions')">定位置を編集する</button></div>
 </section>
 <section id="positions" class="page">
-<h1>定位置設定</h1><p class="sub">100マスの一覧から札を選び、その札の定位置を登録します。各マスが百人一首の1首に対応しています。</p>
+<h1>定位置設定</h1>
+<p class="sub">札を選び、置きたい場所を押して配置します。まだ置いていない札は下の「余り札」に並びます。</p>
 <div class="panel">
 <div class="row"><div><label class="sub">定位置パターン</label><select id="posProfile" onchange="switchProfile(this.value)"></select></div><button class="secondary" onclick="newProfile()">＋ パターン追加</button></div>
-<div class="statgrid" style="margin-top:12px"><div class="stat"><b id="positionCount">0 / 100</b><small>登録済み</small></div><div class="stat"><b id="positionRemaining">100</b><small>未設定</small></div><div class="stat"><b id="positionPercent">0%</b><small>登録率</small></div></div>
+<div class="statgrid" style="margin-top:12px"><div class="stat"><b id="positionCount">0 / 100</b><small>配置済み</small></div><div class="stat"><b id="positionRemaining">100</b><small>余り札</small></div><div class="stat"><b id="positionPercent">0%</b><small>配置率</small></div></div>
 <div class="progress-track"><div class="progress-fill" id="positionProgress"></div></div>
-<input id="cardSearch" style="width:100%;margin-top:10px" placeholder="札番号・下の句で検索" oninput="renderCardList()">
-<div class="filterbar"><button class="secondary" onclick="setPositionFilter('all')">すべて100首</button><button class="secondary" onclick="setPositionFilter('unset')">未設定</button><button class="secondary" onclick="setPositionFilter('set')">設定済み</button></div>
-<button class="secondary" style="width:100%;margin:4px 0 0" onclick="resetPositions()">このパターンの定位置をすべてリセット</button>
+<div class="row"><input id="cardSearch" placeholder="札番号・下の句で検索" oninput="renderPositionBoard()"><button class="secondary" onclick="resetPositions()">全て余り札へ</button></div>
+<div id="selectedCardInfo" class="selected-info">札を選択してください</div>
 </div>
-<div class="panel"><h2 style="margin-top:0">100首マップ</h2><p class="sub">マスをタップして札を選択。色の違いで登録状況を確認できます。</p><div id="cardGrid" class="card-grid"></div></div>
-<div class="panel" id="cardEditor"><h2 style="margin-top:0">札を選択してください</h2><p class="sub">100マスから札を選ぶと、ここに定位置の設定欄が表示されます。</p></div>
+<div class="panel">
+<div class="position-board-head"><b>定位置盤</b><button class="secondary" onclick="returnSelectedCard()">選択中の札を余り札へ戻す</button></div>
+<div class="position-board">
+<div class="position-side">
+<div class="position-zone" data-zone="LU" onclick="placeSelectedCard('LU')"><div class="zone-head">左上 <small id="count-LU">0</small></div><div class="zone-cards" id="zone-LU"></div><div class="zone-hint">ここを押して配置</div></div>
+<div class="position-zone" data-zone="LM" onclick="placeSelectedCard('LM')"><div class="zone-head">左中 <small id="count-LM">0</small></div><div class="zone-cards" id="zone-LM"></div><div class="zone-hint">ここを押して配置</div></div>
+<div class="position-zone" data-zone="LL" onclick="placeSelectedCard('LL')"><div class="zone-head">左下 <small id="count-LL">0</small></div><div class="zone-cards" id="zone-LL"></div><div class="zone-hint">ここを押して配置</div></div>
+</div>
+<div class="position-center"><div>上段</div><div>中段</div><div>下段</div></div>
+<div class="position-side">
+<div class="position-zone" data-zone="RU" onclick="placeSelectedCard('RU')"><div class="zone-head">右上 <small id="count-RU">0</small></div><div class="zone-cards" id="zone-RU"></div><div class="zone-hint">ここを押して配置</div></div>
+<div class="position-zone" data-zone="RM" onclick="placeSelectedCard('RM')"><div class="zone-head">右中 <small id="count-RM">0</small></div><div class="zone-cards" id="zone-RM"></div><div class="zone-hint">ここを押して配置</div></div>
+<div class="position-zone" data-zone="RL" onclick="placeSelectedCard('RL')"><div class="zone-head">右下 <small id="count-RL">0</small></div><div class="zone-cards" id="zone-RL"></div><div class="zone-hint">ここを押して配置</div></div>
+</div>
+</div>
+</div>
+<div class="panel">
+<div class="position-board-head"><b>余り札</b><span class="pill" id="unplacedCount">余り 100枚</span></div>
+<div id="unplacedCards" class="unplaced-cards"></div>
+</div>
 </section>
 <section id="practice" class="page">
 <h1>暗記実践</h1><p class="sub">競技かるたの暗記時間を想定した練習モード。</p>
