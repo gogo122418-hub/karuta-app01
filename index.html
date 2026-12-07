@@ -53,6 +53,8 @@ body{background:#eef3f8;color:#172033}header{display:none}nav.topnav{position:fi
 .card-column{display:block;writing-mode:vertical-rl;text-orientation:upright;white-space:nowrap;line-height:1.25}
 .position-card .card-phrase.verified-columns{gap:1px}
 .position-card .card-column{font-size:10px}
+
+.position-card-wrap{display:flex;align-items:center;gap:2px;flex:0 0 auto;touch-action:pan-y;user-select:none}.position-card-wrap .position-card{cursor:grab;touch-action:pan-y}.position-shifts{display:flex;flex-direction:column;gap:2px}.position-shift{width:15px;height:24px;padding:0;border:1px solid #8bd8ff;border-radius:8px;background:#f0faff;color:#0879aa;font-size:15px;line-height:1}.position-shift:disabled{opacity:.25}.zone-cards{flex-wrap:nowrap;overflow-x:auto;touch-action:pan-x}.unplaced-cards .position-card-wrap{flex:0 0 auto}.unplaced-cards .position-card{width:34px;min-height:64px;font-size:12px}.position-zone .position-card{writing-mode:vertical-rl;text-orientation:upright;font-size:12px;min-height:62px;width:30px;border:2px solid #9bd5ef!important;background:#f2fbff!important;color:#172033!important}.position-card-wrap:active .position-card{cursor:grabbing}
 </style></head>
 <body>
 
@@ -66,12 +68,12 @@ body{background:#eef3f8;color:#172033}header{display:none}nav.topnav{position:fi
 </section>
 <section id="positions" class="page">
 <h1>定位置設定</h1>
-<p class="sub">札を選び、置きたい場所を押して配置します。まだ置いていない札は下の「余り札」に並びます。</p>
+<p class="sub">札には決まり字だけを表示します。札をドラッグするか左右の矢印で横移動できます。段を押すと選択札を配置します。</p>
 <div class="panel">
 <div class="row"><div><label class="sub">定位置パターン</label><select id="posProfile" onchange="switchProfile(this.value)"></select></div><button class="secondary" onclick="newProfile()">＋ パターン追加</button></div>
 <div class="statgrid" style="margin-top:12px"><div class="stat"><b id="positionCount">0 / 100</b><small>配置済み</small></div><div class="stat"><b id="positionRemaining">100</b><small>余り札</small></div><div class="stat"><b id="positionPercent">0%</b><small>配置率</small></div></div>
 <div class="progress-track"><div class="progress-fill" id="positionProgress"></div></div>
-<div class="row"><input id="cardSearch" placeholder="札番号・下の句で検索" oninput="renderPositionBoard()"><button class="secondary" onclick="resetPositions()">全て余り札へ</button></div>
+<div class="row"><input id="cardSearch" placeholder="札番号・決まり字で検索" oninput="renderPositionBoard()"><button class="secondary" onclick="resetPositions()">全て余り札へ</button></div>
 <div id="selectedCardInfo" class="selected-info">札を選択してください</div>
 </div>
 <div class="panel">
