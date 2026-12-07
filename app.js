@@ -118,8 +118,21 @@ function setAnswer(value){
 }
 function updateCheckStats(){let vals=Object.values(session.answers),known=vals.filter(Boolean).length;document.getElementById('checkedCount').textContent=vals.length+'/50';document.getElementById('knownCount').textContent=known;document.getElementById('unknownCount').textContent=vals.length-known}
 function saveSession(){if(Object.keys(session.answers).length<50){if(!confirm('未チェックの札が'+(50-Object.keys(session.answers).length)+'枚あります。未チェックは「覚えていなかった」として保存しますか？'))return;[...session.own,...session.enemy].forEach(c=>{if(session.answers[c.id]===undefined)session.answers[c.id]=false})}
-let own=session.own,enemy=session.enemy,rate=Math.round(Object.values(session.answers).filter(Boolean).length/50*100),ownRate=Math.round(own.filter(c=>session.answers[c.id]).length/25*100),enemyRate=Math.round(enemy.filter(c=>session.answers[c.id]).length/25*100);data.history.unshift({date:new Date().toLocaleString('ja-JP'),rate,ownRate,enemyRate,duration:session.duration,answers:session.answers});persist();document.getElementById('checking').classList.add('hidden');document.getElementById('result').classList.remove('hidden');document.getElementById('resultRate').textContent=rate+'%';document.getElementById('resultOwn').textContent=ownRate+'%';document.getElementById('resultEnemy').textContent=enemyRate+'%';document.getElementById('resultTime').textContent='設定暗記時間：'+session.duration+'分';}
+let own=session.own,enemy=session.enemy,rate=Math.round(Object.values(session.answers).filter(Boolean).length/50*100),ownRate=Math.round(own.filter(c=>session.answers[c.id]).length/25*100),enemyRate=Math.round(enemy.filter(c=>session.answers[c.id]).length/25*100),elapsedSeconds=Math.max(0,session.duration*60-remaining),missed=[...own,...enemy].filter(c=>!session.answers[c.id]).map(c=>c.id);data.history.unshift({date:new Date().toLocaleString('ja-JP'),rate,ownRate,enemyRate,duration:session.duration,elapsedSeconds,missed,answers:session.answers});persist();document.getElementById('checking').classList.add('hidden');document.getElementById('result').classList.remove('hidden');document.getElementById('resultRate').textContent=rate+'%';document.getElementById('resultOwn').textContent=ownRate+'%';document.getElementById('resultEnemy').textContent=enemyRate+'%';document.getElementById('resultTime').textContent='暗記時間：'+Math.floor(elapsedSeconds/60)+'分'+String(elapsedSeconds%60).padStart(2,'0')+'秒（設定 '+session.duration+'分）';}
 function resetPractice(){session=null;document.getElementById('result').classList.add('hidden');document.getElementById('setup').classList.remove('hidden')}
-function renderHistory(){let el=document.getElementById('historyList');el.innerHTML='';if(!data.history.length){el.innerHTML='<div class="panel sub">まだ練習履歴はありません。</div>';return}data.history.forEach((h,i)=>{let d=document.createElement('div');d.className='panel';d.innerHTML='<b>'+h.date+'</b><div class="statgrid" style="margin-top:8px"><div class="stat"><b>'+h.rate+'%</b><small>全体</small></div><div class="stat"><b>'+h.ownRate+'%</b><small>自陣</small></div><div class="stat"><b>'+h.enemyRate+'%</b><small>敵陣</small></div></div><p class="sub">暗記時間 '+h.duration+'分</p>';el.append(d)})}
+function renderHistory(){
+  let el=document.getElementById('historyList');el.innerHTML='';
+  if(!data.history.length){el.innerHTML='<div class="panel sub">まだ練習履歴はありません。</div>';return}
+  data.history.forEach(h=>{
+    let d=document.createElement('div');d.className='panel';
+    let title=document.createElement('b');title.textContent=h.date;d.append(title);
+    let stats=document.createElement('div');stats.className='statgrid';stats.style.marginTop='8px';
+    [[h.rate,'全体'],[h.ownRate,'自陣'],[h.enemyRate,'敵陣']].forEach(([v,label])=>{let box=document.createElement('div');box.className='stat';let b=document.createElement('b');b.textContent=v+'%';let small=document.createElement('small');small.textContent=label;box.append(b,small);stats.append(box)});
+    d.append(stats);
+    let time=document.createElement('p');time.className='sub';let sec=Number.isFinite(h.elapsedSeconds)?h.elapsedSeconds:(h.duration||0)*60;time.textContent='実際の暗記時間 '+Math.floor(sec/60)+'分'+String(sec%60).padStart(2,'0')+'秒';d.append(time);
+    let missed=document.createElement('p');missed.className='sub';missed.textContent='覚えていなかった札：'+((h.missed||Object.keys(h.answers||{}).filter(id=>!h.answers[id]).map(Number)).length? (h.missed||Object.keys(h.answers||{}).filter(id=>!h.answers[id]).map(Number)).sort((a,b)=>a-b).map(id=>String(id).padStart(2,'0')).join('・'):'なし');d.append(missed);
+    el.append(d);
+  });
+}
 function clearHistory(){if(confirm('練習履歴をすべて削除しますか？')){data.history=[];persist();renderHistory()}}
 fillProfiles();refreshStats();renderCardList();renderPositionGrid();
