@@ -16,9 +16,14 @@ h1{font-size:22px;margin:5px 0 6px}h2{font-size:17px;margin:20px 0 10px}.sub{fon
 button,.btn{cursor:pointer}.primary{background:var(--green);color:white;border:0;border-radius:11px;padding:13px 16px;font-weight:800}.secondary{background:#ebe8dc;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px 13px;font-weight:700}.danger{background:#f6e5e1;color:#8e392d;border:1px solid #e8c7c0;border-radius:10px;padding:10px}
 input,select{border:1px solid var(--line);border-radius:9px;padding:10px;background:white;color:var(--ink);font-size:14px}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row>*{flex:1}.statgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.stat{background:#f1eee4;border-radius:12px;padding:12px}.stat b{display:block;font-size:22px}.stat small{color:var(--muted);font-size:11px}
-.list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;max-height:55vh;overflow:auto}
-.poem{background:white;border:1px solid var(--line);border-radius:9px;padding:9px 8px;text-align:left;min-height:56px;font-size:12px;line-height:1.45;color:var(--ink)}
-.poem.selected{border:2px solid var(--gold);background:#fff8e8}.poem b{font-size:10px;color:#8d7650;margin-right:5px}
+.list{display:flex;flex-direction:column;gap:6px;max-height:65vh;overflow:auto}
+.poem{width:100%;display:flex;align-items:center;gap:8px;background:white;border:1px solid var(--line);border-radius:9px;padding:10px;text-align:left;min-height:54px;font-size:13px;line-height:1.45;color:var(--ink)}
+.poem.selected{border:2px solid var(--gold);background:#fff8e8}.poem b{font-size:11px;color:#8d7650;min-width:24px}
+.poem .poemtext{flex:1}.poem .position-tag{font-size:10px;color:#476a56;background:#eaf0e9;border-radius:99px;padding:5px 7px;white-space:nowrap}
+.position-tools{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0}.position-tools button{flex:1}
+.progress-track{height:9px;background:#e9e5d9;border-radius:99px;overflow:hidden;margin:8px 0}.progress-fill{height:100%;background:#398568;width:0%;transition:width .2s}
+.filterbar{display:flex;gap:6px;margin:10px 0}.filterbar button{flex:1;padding:9px 5px;font-size:12px}
+.slot{aspect-ratio:1.15;font-size:10px;min-height:35px}
 .slotgrid{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:4px;margin-top:10px}
 .slot{aspect-ratio:0.72;border:1px dashed #bcb5a5;border-radius:5px;background:#f2efe5;padding:2px;font-size:9px;display:flex;align-items:center;justify-content:center;text-align:center;overflow:hidden;line-height:1.25}
 .slot.chosen{background:#e9d7a9;border:2px solid #9a7536}
@@ -42,14 +47,18 @@ input,select{border:1px solid var(--line);border-radius:9px;padding:10px;backgro
 <div class="panel"><h2 style="margin-top:0">マイページ</h2><label class="sub">使用する定位置パターン</label><div class="row"><select id="profileSelect" onchange="switchProfile(this.value)"></select><button class="secondary" onclick="newProfile()">＋ 新規作成</button></div><p class="sub">定位置の登録状況：<b id="registered">0 / 100首</b></p><p class="sub" id="storageNotice">保存状態を確認中</p><button class="secondary" onclick="showTab('positions')">定位置を編集する</button></div>
 </section>
 <section id="positions" class="page">
-<h1>定位置設定</h1><p class="sub">札を選択してから配置盤の位置をタップ。100首それぞれの位置を登録できます。位置が重なった札は、実践開始時に近い空き位置へ自動調整します。</p>
+<h1>定位置設定</h1><p class="sub">百首すべてを1枚ずつ登録できます。札を一覧から選び、下の25マスのうち自分が置く位置を指定してください。25マスは配置場所の目安で、登録する札は100枚です。</p>
 <div class="panel"><div class="row"><div><label class="sub">定位置パターン</label><select id="posProfile" onchange="switchProfile(this.value)"></select></div><button class="secondary" onclick="newProfile()">＋ パターン追加</button></div>
+<div class="statgrid" style="margin-top:12px"><div class="stat"><b id="positionCount">0 / 100</b><small>登録済み</small></div><div class="stat"><b id="positionRemaining">100</b><small>未設定</small></div><div class="stat"><b id="positionPercent">0%</b><small>登録率</small></div></div>
+<div class="progress-track"><div class="progress-fill" id="positionProgress"></div></div>
 <div class="row" style="margin-top:10px"><input id="cardSearch" placeholder="札番号・下の句で検索" oninput="renderCardList()"><button class="secondary" onclick="clearSelection()">選択解除</button></div>
-<p class="sub" id="selectedLabel">札を選択してください</p>
+<div class="filterbar"><button class="secondary" id="filterAll" onclick="setPositionFilter('all')">すべて100首</button><button class="secondary" id="filterUnset" onclick="setPositionFilter('unset')">未設定</button><button class="secondary" id="filterSet" onclick="setPositionFilter('set')">設定済み</button></div>
+<p class="sub" id="selectedLabel">① 一覧から札を選択してください。</p>
+<h2 style="margin-top:14px">② 配置する位置を選択</h2><p class="sub">札を選択した状態で、配置盤のマスを押すと登録されます。同じ位置に複数の札を登録できます。</p>
 <div class="slotgrid" id="positionGrid"></div>
-<div class="row" style="margin-top:10px"><button class="secondary" onclick="autoArrange()">未設定の札を仮配置</button><button class="secondary" onclick="resetPositions()">このパターンを初期化</button></div>
+<div class="position-tools"><button class="secondary" onclick="clearSelection()">選択解除</button><button class="secondary" onclick="resetPositions()">このパターンを初期化</button></div>
 </div>
-<h2>百首一覧</h2><div id="cardList" class="list"></div>
+<h2>① 100首から札を選択</h2><div id="cardList" class="list"></div>
 </section>
 <section id="practice" class="page">
 <h1>暗記実践</h1><p class="sub">競技かるたの暗記時間を想定した練習モード。</p>
