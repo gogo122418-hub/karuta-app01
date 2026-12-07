@@ -35,7 +35,37 @@ function renderPositionGrid(){renderPositionBoard()}
 function autoArrange(){return}
 function resetPositions(){if(!confirm('このパターンの札をすべて余り札に戻しますか？'))return;profile().positions={};selectedCard=null;persist();renderPositionBoard()}
 function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
-function assignOwn(arr){let prefs=profile().positions,ordered=[...arr].sort((a,b)=>(prefs[a.id]??99)-(prefs[b.id]??99));let slots=Array(25).fill(null);ordered.forEach(c=>{let pref=prefs[c.id]??Math.floor(Math.random()*25);let ix=pref;if(slots[ix]){let candidates=Array.from({length:25},(_,i)=>i).sort((a,b)=>Math.abs(a-pref)-Math.abs(b-pref));ix=candidates.find(i=>!slots[i])}slots[ix]=c});return slots.filter(Boolean)}
+function assignOwn(arr){
+  const prefs=profile().positions;
+  const rowZones=[['LU','RU'],['LM','RM'],['LL','RL']];
+  const capacities=[8,9,8];
+  const rows=[[],[],[]];
+  const remaining=new Map(arr.map(c=>[c.id,c]));
+  // First honor the registered row. Within each row, left-side preferences
+  // are placed from the left edge and right-side preferences from the right.
+  rowZones.forEach((zones,rowIndex)=>{
+    const left=arr.filter(c=>prefs[c.id]===zones[0]).sort((a,b)=>a.id-b.id);
+    const right=arr.filter(c=>prefs[c.id]===zones[1]).sort((a,b)=>a.id-b.id);
+    const takeLeft=left.slice(0,Math.min(left.length,capacities[rowIndex]));
+    const takeRight=right.slice(0,Math.min(right.length,capacities[rowIndex]-takeLeft.length));
+    [...takeLeft,...takeRight].forEach(c=>remaining.delete(c.id));
+    rows[rowIndex]={left:takeLeft,right:takeRight};
+  });
+  // Cards without a registered row (and any overflow) fill remaining spaces;
+  // no empty visual slots are left on the 8/9/8 board.
+  const overflow=shuffle([...remaining.values()]);
+  rows.forEach((row,i)=>{
+    const room=capacities[i]-row.left.length-row.right.length;
+    row.middle=overflow.splice(0,room);
+  });
+  const leftovers=overflow;
+  // Defensive fallback for overfull preference zones: redistribute overflow.
+  leftovers.forEach(c=>{
+    const i=capacities.findIndex((cap,j)=>rows[j].left.length+rows[j].middle.length+rows[j].right.length<cap);
+    if(i>=0) rows[i].middle.push(c);
+  });
+  return rows.flatMap(row=>[...row.left,...row.middle,...row.right]);
+}
 function groupEnemy(arr,mode){if(mode==='random')return shuffle(arr);let groups={};arr.forEach(c=>{let key=(c.text.replace(/[ぁ-んァ-ン一-龯\s]/g,'').slice(0,1)||'x');(groups[key]??=[]).push(c)});let gs=Object.values(groups).map(shuffle);if(mode==='group')return gs.flatMap(g=>g);let out=[];while(gs.some(g=>g.length)){gs.forEach(g=>{if(g.length)out.push(g.shift())})}return shuffle(out)}
 function makeTorifuda(c,cls='card'){let b=document.createElement('button');b.type='button';b.className=cls;let phrase=document.createElement('span');phrase.className='card-phrase';phrase.textContent=c.text;let no=document.createElement('span');no.className='card-no';no.textContent=String(c.id);b.append(phrase,no);return b}
 function makeBoard(el,arr,back=false,side='own'){el.innerHTML='';let rows=[8,9,8],offset=0;rows.forEach(n=>{let row=document.createElement('div');row.className='boardrow r'+n;arr.slice(offset,offset+n).forEach(c=>{let b=makeTorifuda(c,'card'+(back?' back':''));if(back){b.querySelector('.card-phrase').textContent='';let status=session.answers[c.id];if(status===true)b.classList.add('good');if(status===false)b.classList.add('bad');b.onclick=()=>revealCard(c,side,b)}row.append(b)});el.append(row);offset+=n})}
