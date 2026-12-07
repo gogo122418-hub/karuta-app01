@@ -94,13 +94,13 @@ body{background:#eef3f8;color:#172033}header{display:none}nav.topnav{position:fi
 
 <div class="panel" id="setup">
 <div class="row"><div><label class="sub">暗記時間</label><select id="duration"><option value="15">15分</option><option value="10">10分</option><option value="5">5分</option><option value="3">3分</option><option value="1">1分（動作確認用）</option></select></div>
-<div><label class="sub">敵陣の友札配置</label><select id="enemyMode"><option value="random">完全ランダム</option><option value="group">友札を近くにまとめる</option><option value="separate">友札を離す</option></select></div></div>
+<div><label class="sub">敵陣の友札配置</label><select id="enemyMode"><option value="random">完全ランダム</option><option value="group" disabled>友札を近くにまとめる（データ準備中）</option><option value="separate" disabled>友札を離す（データ準備中）</option></select></div></div>
 <p class="sub">自陣25枚は現在選択中の定位置パターンを使用します。</p><button class="primary" style="width:100%" onclick="startPractice()">50枚を抽選して開始</button>
 </div>
 <div id="session" class="hidden">
 <div class="panel"><div class="timer" id="timer">15:00</div><div class="row"><button class="secondary" id="pauseBtn" onclick="pauseTimer()">一時停止</button><button class="secondary" onclick="finishEarly()">暗記終了・チェックへ</button></div></div>
 <h2>自陣（25枚）</h2><div id="ownBoard" class="board"></div><h2>敵陣（25枚）</h2><div id="enemyBoard" class="board"></div>
-<p class="sub">札の表示は競技用の取札と同じ下の句です。画面を横向きにすると盤面が広がります。</p>
+<p class="sub">札の表示は下の句です。取札の実物表記・改行との照合を進めています。画面を横向きにすると盤面が広がります。</p>
 </div>
 <div id="checking" class="hidden">
 <div class="panel"><h2 style="margin-top:0">記憶チェック</h2><p class="sub">札をタップして表面（下の句）を確認し、「覚えていた」か「覚えていなかった」を選択してください。</p><div class="statgrid"><div class="stat"><b id="checkedCount">0/50</b><small>確認済み</small></div><div class="stat"><b id="knownCount">0</b><small>覚えていた</small></div><div class="stat"><b id="unknownCount">0</b><small>覚えていない</small></div></div></div>
