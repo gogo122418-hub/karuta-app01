@@ -7,7 +7,7 @@ function loadData(){
   catch(e) { storageAvailable=false; return null; }
 }
 let data=loadData()||JSON.parse(JSON.stringify(EMPTY_DATA));
-let selectedCard=null,session=null,tick=null,remaining=900,paused=false,checkMode=false,positionFilter='all';
+let selectedCard=null,session=null,tick=null,remaining=900,paused=false,checkMode=false,positionFilter='all',pendingAnswerCard=null;
 function persist(){
   try { window.localStorage.setItem(KEY,JSON.stringify(data)); storageAvailable=true; }
   catch(e) { storageAvailable=false; }
@@ -96,7 +96,26 @@ function updateTimer(){document.getElementById('timer').textContent=String(Math.
 function pauseTimer(){paused=!paused;document.getElementById('pauseBtn').textContent=paused?'再開':'一時停止'}
 function finishEarly(){clearInterval(tick);document.getElementById('session').classList.add('hidden');document.getElementById('checking').classList.remove('hidden');renderCheck();updateCheckStats()}
 function renderCheck(){makeBoard(document.getElementById('checkOwn'),session.own,true,'own');makeBoard(document.getElementById('checkEnemy'),session.enemy,true,'enemy')}
-function revealCard(c,side,b){if(session.answers[c.id]!==undefined){let ok=confirm(c.id+'番：'+c.text+'\n現在の判定：'+(session.answers[c.id]?'覚えていた':'覚えていなかった')+'\n判定を変更しますか？');if(!ok)return}let choice=confirm(c.id+'番\n'+c.text+'\n\n「覚えていた」ならOK、「覚えていなかった」ならキャンセル');session.answers[c.id]=choice;renderCheck();updateCheckStats()}
+function revealCard(c,side,b){
+  pendingAnswerCard=c;
+  const panel=document.getElementById('answerPrompt');
+  document.getElementById('answerPhrase').textContent=c.text;
+  const current=session.answers[c.id];
+  panel.querySelector('h3').textContent=String(c.id).padStart(2,'0')+'番の札';
+  panel.classList.remove('hidden');
+  panel.scrollIntoView({behavior:'smooth',block:'center'});
+  const buttons=panel.querySelectorAll('button');
+  buttons[0].textContent=current===true?'覚えていた ✓':'覚えていた';
+  buttons[1].textContent=current===false?'覚えていなかった ✓':'覚えていなかった';
+}
+function setAnswer(value){
+  if(!pendingAnswerCard)return;
+  session.answers[pendingAnswerCard.id]=value;
+  pendingAnswerCard=null;
+  document.getElementById('answerPrompt').classList.add('hidden');
+  renderCheck();
+  updateCheckStats();
+}
 function updateCheckStats(){let vals=Object.values(session.answers),known=vals.filter(Boolean).length;document.getElementById('checkedCount').textContent=vals.length+'/50';document.getElementById('knownCount').textContent=known;document.getElementById('unknownCount').textContent=vals.length-known}
 function saveSession(){if(Object.keys(session.answers).length<50){if(!confirm('未チェックの札が'+(50-Object.keys(session.answers).length)+'枚あります。未チェックは「覚えていなかった」として保存しますか？'))return;[...session.own,...session.enemy].forEach(c=>{if(session.answers[c.id]===undefined)session.answers[c.id]=false})}
 let own=session.own,enemy=session.enemy,rate=Math.round(Object.values(session.answers).filter(Boolean).length/50*100),ownRate=Math.round(own.filter(c=>session.answers[c.id]).length/25*100),enemyRate=Math.round(enemy.filter(c=>session.answers[c.id]).length/25*100);data.history.unshift({date:new Date().toLocaleString('ja-JP'),rate,ownRate,enemyRate,duration:session.duration,answers:session.answers});persist();document.getElementById('checking').classList.add('hidden');document.getElementById('result').classList.remove('hidden');document.getElementById('resultRate').textContent=rate+'%';document.getElementById('resultOwn').textContent=ownRate+'%';document.getElementById('resultEnemy').textContent=enemyRate+'%';document.getElementById('resultTime').textContent='設定暗記時間：'+session.duration+'分';}
